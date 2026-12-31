@@ -1,0 +1,14 @@
+{
+  "name": "freight-consolidation-lab",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/*.test.mjs",
+    "standalone": "node scripts/standalone.mjs"
+  }
+}

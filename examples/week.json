@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "palletsByDay": [6, 4, 5, 0, 5, 9, 1],
+  "capacity": 10,
+  "tripCents": 20000,
+  "holdingCents": 2200,
+  "roundTripKm": 120,
+  "gramsCO2ePerKm": 850
+}

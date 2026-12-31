@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freight Consolidation Lab</title>
+  <meta name="description" content="Compare shipping daily with holding pallets for fuller trucks on one route. Explore hypothetical costs, trips and emissions.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Project">
+      <span class="brand">
+        <svg viewBox="0 0 34 34" width="31" height="31" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <path d="m17 2 14 7.5V25l-14 7L3 25V9.5Z" fill="#22564b"/>
+          <path d="m3 9.5 14 7.2 14-7.2M17 16.7V32M10 6l14 7v6" stroke="#faf8f2"/>
+        </svg>
+        <span>Freight Consolidation Lab</span>
+      </span>
+      <a href="#method">Method</a>
+      <a href="https://github.com/VikramMenon09/freight-consolidation-lab">GitHub ↗</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">Hypothetical scenario</p>
+        <h1>When is it worth waiting?</h1>
+        <p>Compare shipping every day with holding pallets for fuller trucks.</p>
+      </div>
+      <svg class="landscape" viewBox="0 0 324 122" aria-hidden="true" fill="none" stroke="#29554a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="252" cy="42" r="27" stroke="none" fill="#ec986e"/>
+        <path d="M2 86Q66 54 101 58T199 62Q280 58 320 79V100H2" fill="#e3e7d9" stroke="none"/>
+        <path d="M5 84Q57 54 126 58M189 64Q269 49 317 79M206 76q65-13 100 5M268 86l34 3M7 100h309"/>
+        <path d="M40 100V60m0 24-8-9m8 15 9-10M24 100V80m273 20V75"/>
+        <path d="M40 53C12 93 66 94 40 53ZM24 71C7 97 39 97 24 71ZM297 62c-21 36 21 36 0 0Z" fill="#89a28b"/>
+        <path d="M73 32h122v55H73Z" fill="#f6eddb"/>
+        <path d="M78 37h112v44H78ZM87 43v32m9-32v32m9-32v32m9-32v32m9-32v32m9-32v32m9-32v32m9-32v32m9-32v32m9-32v32m9-32v32" stroke="#b3aa93" stroke-width="1.3"/>
+        <path d="M202 49h25l16 23 11 4v15h-52Z" fill="#478076"/>
+        <path d="M210 55h14l10 15h-24Z" fill="#fbf9f3"/>
+        <path d="M210 75h6m32 6h6M75 87h128v5H75Z"/>
+        <g fill="#fbf9f3">
+          <circle cx="94" cy="91" r="9"/><circle cx="116" cy="91" r="9"/><circle cx="228" cy="91" r="9"/>
+        </g>
+        <path d="M94 91h.1m22 0h.1m112 0h.1" stroke-width="7"/>
+        <path d="M53 108h103m54 0h66M133 114h45M48 37h15m-5 6h5" stroke-width="1.4"/>
+      </svg>
+    </section>
+    <noscript>Enable JavaScript to calculate plans or run the command-line version from GitHub.</noscript>
+    <div class="workspace" id="lab" hidden>
+      <section class="inputs" aria-labelledby="inputs-title">
+        <div class="between">
+          <h2 id="inputs-title">Your shipment</h2>
+          <button id="reset" class="link" type="button">Reset example</button>
+        </div>
+        <label for="palletsByDay">Pallets ready each day</label>
+        <textarea id="palletsByDay" rows="2" spellcheck="false" aria-describedby="day-help"></textarea>
+        <p class="hint" id="day-help">Use commas for 1–28 days. Enter 0 for an empty day. Up to 100 pallets a day.</p>
+        <details id="assumptions" open>
+          <summary>Truck, cost and emissions assumptions</summary>
+          <div class="pairs">
+            <div>
+              <label for="capacity">Truck capacity</label>
+              <div class="control"><input id="capacity" inputmode="numeric" aria-label="Truck capacity in pallets"><span>pallets</span></div>
+            </div>
+            <div>
+              <label for="roundTripKm">Round trip</label>
+              <div class="control"><input id="roundTripKm" inputmode="numeric" aria-label="Round trip in kilometers"><span>km</span></div>
+            </div>
+            <div>
+              <label for="tripCents">Cost per trip</label>
+              <div class="control"><span>$</span><input id="tripCents" inputmode="decimal" aria-label="Cost per trip in US dollars"></div>
+            </div>
+            <div>
+              <label for="holdingCents">Holding cost</label>
+              <div class="control"><span>$</span><input id="holdingCents" inputmode="decimal" aria-label="Holding cost in US dollars per pallet per day"></div>
+              <p class="hint">Per pallet per day</p>
+            </div>
+          </div>
+          <label for="gramsCO2ePerKm">Truck emissions</label>
+          <div class="control"><input id="gramsCO2ePerKm" inputmode="numeric" aria-label="Truck emissions in grams of CO₂e per vehicle kilometer"><span>g CO₂e / vehicle km</span></div>
+          <p class="hint">The same rate applies to the return trip. All prices are in USD.</p>
+        </details>
+        <p id="error" role="alert"></p>
+      </section>
+      <section class="results" aria-label="Dispatch plan">
+        <div class="selectors">
+          <fieldset><legend>Maximum wait <span>(days)</span></legend>
+            <div class="segments" id="limits"></div>
+          </fieldset>
+          <fieldset><legend>Optimize for</legend>
+            <div class="segments">
+              <label><input type="radio" name="goal" value="cost" checked><span>Lowest cost</span></label>
+              <label><input type="radio" name="goal" value="trips"><span>Fewest trips</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <p id="invalid" hidden>Correct the highlighted input to compare plans and download results.</p>
+        <div id="output">
+          <div class="metrics" id="metrics"></div>
+          <p class="sr" id="announcement" role="status" aria-atomic="true"></p>
+          <p class="basis">Changes are relative to shipping everything on its ready day.</p>
+          <div class="between chart-head">
+            <h2 id="chart-title">Pallets by day</h2>
+            <div class="key"><span>Ready</span><span>Shipped</span></div>
+          </div>
+          <div id="chart" role="group" aria-labelledby="chart-title"></div>
+          <p class="insight" id="trade"></p>
+          <p class="breakdown" id="parts"></p>
+        </div>
+      </section>
+    </div>
+    <section id="audit" aria-label="Inspect and save plans" hidden>
+      <details>
+        <summary>Trip manifest <span id="manifest-info"></span></summary>
+        <p>Each row is one round trip. Source days show when the pallets were ready.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Trips by departure day">
+          <table>
+            <caption class="sr">Selected plan with sources, waits and trip costs including holding</caption>
+            <thead><tr><th>Trip</th><th>Departs</th><th>Pallets</th><th>Source days</th><th>Max wait</th><th>Pallet-days</th><th>Total USD</th><th>kg CO₂e</th></tr></thead>
+            <tbody id="manifest"></tbody>
+          </table>
+        </div>
+      </details>
+      <details>
+        <summary>Daily pallet counts</summary>
+        <p>Each pallet still waiting at the end of a day adds one pallet-day of holding cost.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Daily movements">
+          <table>
+            <caption class="sr">Pallets ready, shipped and still waiting at the end of each day</caption>
+            <thead><tr><th>Day</th><th>Ready</th><th>Shipped</th><th>Still waiting</th><th>Trips</th></tr></thead>
+            <tbody id="daily"></tbody>
+          </table>
+        </div>
+      </details>
+      <details>
+        <summary>Compare all wait limits</summary>
+        <p>Choose a cost or trip count to inspect that plan above.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="All wait limits and objectives">
+          <table>
+            <caption class="sr">All 14 plans by wait limit and objective</caption>
+            <thead><tr><th>Wait limit</th><th>Lowest cost</th><th>Trips at this cost</th><th>Fewest trips</th><th>Cost at this count</th><th>Extra cost</th></tr></thead>
+            <tbody id="compare"></tbody>
+          </table>
+        </div>
+      </details>
+      <div class="downloads">
+        <h2>Download</h2>
+        <button type="button" id="csv">Trip ledger · CSV</button>
+        <button type="button" id="json">All plans · JSON</button>
+        <button type="button" id="scenario">Inputs only · JSON</button>
+      </div>
+    </section>
+    <section id="method">
+      <h2>How it works</h2>
+      <div>
+        <p>The model packs identical pallets into trucks on one route. A pallet can wait up to your limit, but every pallet leaves by the last day. The limit applies to departure, before transit. Any number of trucks can leave each day.</p>
+        <p>Each truck adds one trip fee and one round trip of emissions, regardless of load. Each pallet adds a holding fee per day it waits. Totals exclude warehouse emissions and delivery penalties. All values are hypothetical.</p>
+      </div>
+      <a href="https://github.com/VikramMenon09/freight-consolidation-lab/blob/main/docs/METHOD.md">Read the calculations ↗</a>
+    </section>
+  </main>
+  <footer class="wrap">Freight Consolidation Lab <span id="version"></span> · Calculations run on this device.</footer>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

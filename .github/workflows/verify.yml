@@ -1,0 +1,28 @@
+name: Verify freight plans
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    strategy:
+      matrix:
+        node: [22, 24]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm run check
+      - run: npm test
+      - name: Run the CLI and build an offline copy
+        run: |
+          node cli.js examples/week.json > "$RUNNER_TEMP/analysis.json"
+          node cli.js --csv - < examples/week.json > "$RUNNER_TEMP/shipments.csv"
+          npm run standalone
+          test -s freight-consolidation-lab.html
+          test -s "$RUNNER_TEMP/analysis.json"
+          test -s "$RUNNER_TEMP/shipments.csv"
